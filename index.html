@@ -192,7 +192,7 @@
     appearance: none; position: relative; min-width: 150px;
   }
   .select-wrap { position: relative; display: inline-block; }
-  .select-wrap .caret { position: absolute; right: 10px; top: 9px; pointer-events: none; color: var(--text); }
+  .select-wrap .caret { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text); }
 
   /* tables */
   table { width: 100%; border-collapse: collapse; }
@@ -283,6 +283,27 @@
   .link-cell { color: var(--link); cursor: pointer; }
   .link-cell:hover { text-decoration: underline; }
   .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--link); font-weight: 600; font-size: 14px; background: none; border: none; }
+
+  /* view more (line chart footer) */
+  .view-more { display: flex; justify-content: flex-end; padding: 12px 20px 16px; border-top: 1px solid var(--border); margin-top: 6px; }
+
+  /* section headings inside merged tab */
+  .section-label { font-size: 15px; font-weight: 700; color: var(--text); margin: 18px 0 10px; }
+  .section-label:first-child { margin-top: 0; }
+
+  /* high-level summary consumption cards */
+  .sum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 4px; align-items: stretch; }
+  .sum-card { display: flex; flex-direction: column; }
+  .sum-body { display: flex; align-items: center; gap: 14px; padding: 2px 20px 18px; flex: 1; }
+  .sum-legend { display: flex; flex-direction: column; gap: 9px; flex: 1; min-width: 0; }
+  .sum-li { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text2); }
+  .sum-li .dot2 { width: 10px; height: 10px; border-radius: 2px; flex: 0 0 auto; }
+  .sum-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sum-val { font-weight: 700; color: var(--text2); white-space: nowrap; }
+
+  /* let chart tooltips escape the card and sit on top of everything */
+  .chart-card { overflow: visible; position: relative; z-index: 20; }
+  .chart-card svg { overflow: visible; }
 </style>
 </head>
 <body>
@@ -372,7 +393,7 @@ function LineChart() {
   const grid = [0, 10000, 20000, 30000, 40000, 50000, 60000];
   const [hover, setHover] = useState(null); // {si, pi}
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%', height:'auto'}}>
+    <svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%', height:'auto', overflow:'visible'}}>
       {grid.map((g,i) => (
         <g key={i}>
           <line x1={padL} x2={W-padR} y1={Y(g)} y2={Y(g)} stroke="#eceef0" strokeWidth="1" />
@@ -433,7 +454,7 @@ function EntitlementChart() {
   const bw = 44;
   const [hover, setHover] = useState(null); // {bi, seg}
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%', height:'auto'}}>
+    <svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%', height:'auto', overflow:'visible'}}>
       {gl.map(g=>(
         <g key={g.v}>
           <line x1="44" x2={W-10} y1={g.y} y2={g.y} stroke="#eceef0" />
@@ -559,34 +580,10 @@ function Overview() {
     <div className="content">
       <div className="content-title">Business AI Overview</div>
 
-      {/* Monthly Consumption */}
-      <div className="card" style={{marginBottom:16}}>
-        <div className="card-head">
-          <div>
-            <div className="ct">Monthly Consumption (last 6 months)</div>
-            <div className="cs">Jun 2026</div>
-          </div>
-          <div className="acts"><button className="icon-btn">{I.overflow}</button></div>
-        </div>
-        <div className="num-header">
-          <span className="num-big">6,149,567</span>
-          <span className="num-cap">Total AI-Units Consumed</span>
-        </div>
-        <div className="divider"></div>
-        <div style={{padding:'10px 20px 0', fontSize:12, color:'var(--label)'}}>Scott Electronics Global AI-Units per customer</div>
-        <div style={{padding:'4px 10px 8px'}}><LineChart /></div>
-        <div className="legend">
-          <span className="li"><span className="mk" style={{borderColor:'var(--c-purple)'}}></span>Scott Electronics Bulgaria</span>
-          <span className="li"><span className="mk" style={{borderColor:'var(--c-orange)'}}></span>Scott Electronics Germany</span>
-          <span className="li"><span className="mk" style={{borderColor:'var(--c-teal)', borderStyle:'dashed'}}></span>Scott Electronics Romania</span>
-        </div>
-        <div style={{height:12}}></div>
-      </div>
-
       <div className="ov-grid">
         {/* left column */}
         <div className="ov-col">
-          <div className="card">
+          <div className="card chart-card">
             <div className="card-head">
               <div>
                 <div className="ct">Entitlement Overview</div>
@@ -806,45 +803,42 @@ function TreeRows({ nodes, view, level, open, toggle, path }) {
   return rows;
 }
 
-function Consumption() {
+function ConsumptionSection() {
   const [view, setView] = useState("product");
   const [open, setOpen] = useState({});
   const toggle = (k, isOpen) => setOpen(o => ({ ...o, [k]: !isOpen }));
   const data = view === "price" ? BY_PRICE : BY_PRODUCT;
   const grand = view === "price" ? "1,375 AI Units" : "25,272 AI Units";
   return (
-    <div className="content">
-      <div className="content-title">Business AI Consumption</div>
-      <div className="card">
-        <div className="toolbar">
-          <span className="count">Items <span>(11)</span></span>
-          <div className="subtabs">
-            <button className={"subtab "+(view==="product"?"active":"")} onClick={()=>setView("product")}>By Product</button>
-            <button className={"subtab "+(view==="price"?"active":"")} onClick={()=>setView("price")}>By Price Category</button>
-          </div>
-          <MonthSelect />
-          <span className="spacer"></span>
-          <ToolSearch />
-          <button className="icon-btn">{I.filter}</button>
-          <button className="icon-btn">{I.gear}</button>
-          <ExportSplit />
+    <div className="card" style={{marginBottom:16}}>
+      <div className="toolbar">
+        <span className="count">Items <span>(11)</span></span>
+        <div className="subtabs">
+          <button className={"subtab "+(view==="product"?"active":"")} onClick={()=>setView("product")}>By Product</button>
+          <button className={"subtab "+(view==="price"?"active":"")} onClick={()=>setView("price")}>By Price Category</button>
         </div>
-        <table>
-          <thead><tr>
-            <th style={{width: view==="price" ? "26%" : "40%"}}>Capability Offering</th>
-            {view==="price" && <th>Assistant</th>}
-            <th>Usage</th><th>AI Unit per Metric</th><th>Charging</th>
-          </tr></thead>
-          <tbody>
-            {TreeRows({ nodes:data, view, level:0, open, toggle, path:"root" })}
-            <tr className="grand-total">
-              <td>Total</td>
-              {view==="price" && <td></td>}
-              <td></td><td></td><td><b>{grand}</b></td>
-            </tr>
-          </tbody>
-        </table>
+        <MonthSelect />
+        <span className="spacer"></span>
+        <ToolSearch />
+        <button className="icon-btn">{I.filter}</button>
+        <button className="icon-btn">{I.gear}</button>
+        <ExportSplit />
       </div>
+      <table>
+        <thead><tr>
+          <th style={{width: view==="price" ? "26%" : "40%"}}>Capability Offering</th>
+          {view==="price" && <th>Assistant</th>}
+          <th>Usage</th><th>AI Unit per Metric</th><th>Charging</th>
+        </tr></thead>
+        <tbody>
+          {TreeRows({ nodes:data, view, level:0, open, toggle, path:"root" })}
+          <tr className="grand-total">
+            <td>Total</td>
+            {view==="price" && <td></td>}
+            <td></td><td></td><td><b>{grand}</b></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -858,69 +852,181 @@ const USAGE = [
   { offering:"CX AI Toolkit, expenses", product:"SAP AI Services", aiType:"AI Agents", commercial:"Base", usage:"7570",
     tenants:[["740116977","Porchecar","7570"]] },
 ];
-function Usage() {
+function UsageSection() {
   const [drill, setDrill] = useState(null); // index
   if (drill !== null) {
     const row = USAGE[drill];
     const total = row.tenants.reduce((s,t)=>s+parseInt(t[2].replace(/,/g,'')),0).toLocaleString();
     return (
-      <div className="content">
-        <div className="content-title">Base AI Usage</div>
-        <div className="card">
-          <div className="toolbar">
-            <button className="back-link" onClick={()=>setDrill(null)}>{I.chevRight && <span style={{transform:'rotate(180deg)', display:'inline-flex'}}>{I.chevRight}</span>}Back</button>
-            <span className="count" style={{marginLeft:8, fontSize:14}}>{row.offering} - Usage by tenant</span>
-            <MonthSelect />
-            <span className="spacer"></span>
-            <ToolSearch />
-            <button className="icon-btn">{I.filter}</button>
-            <button className="icon-btn">{I.sort}</button>
-            <button className="icon-btn">{I.overflow}</button>
-          </div>
-          <table>
-            <thead><tr><th style={{width:'40%'}}>Tenant ID</th><th>Tenants Name</th><th className="num">Current Usage - AI Traffic</th></tr></thead>
-            <tbody>
-              {row.tenants.map((t,i)=>(<tr key={i}><td>{t[0]}</td><td>{t[1]}</td><td className="num">{t[2]}</td></tr>))}
-              <tr className="grand-total"><td></td><td></td><td className="num">Total: {total}</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="content">
-      <div className="content-title">Base AI Usage</div>
-      <div className="card">
+      <div className="card" style={{marginBottom:16}}>
         <div className="toolbar">
-          <span className="count" style={{fontSize:14}}>Functional Usage of AI Features</span>
+          <button className="back-link" onClick={()=>setDrill(null)}>{I.chevRight && <span style={{transform:'rotate(180deg)', display:'inline-flex'}}>{I.chevRight}</span>}Back</button>
+          <span className="count" style={{marginLeft:8, fontSize:14}}>{row.offering} - Usage by tenant</span>
           <MonthSelect />
           <span className="spacer"></span>
           <ToolSearch />
           <button className="icon-btn">{I.filter}</button>
           <button className="icon-btn">{I.sort}</button>
-          <ExportSplit />
           <button className="icon-btn">{I.overflow}</button>
         </div>
         <table>
-          <thead><tr>
-            <th style={{width:'26%'}}>Capability Offering</th><th>Product Name</th><th>Tenant ID</th>
-            <th>AI Type <span className="info-i">{I.info}</span></th><th>Commercial Type</th>
-            <th className="num">Current Usage - AI Traffic</th>
-          </tr></thead>
+          <thead><tr><th style={{width:'40%'}}>Tenant ID</th><th>Tenants Name</th><th className="num">Current Usage - AI Traffic</th></tr></thead>
           <tbody>
-            {USAGE.map((r,i)=>(
-              <tr key={i}>
-                <td>{r.offering}</td><td>{r.product}</td>
-                <td><span className="link-cell" onClick={()=>setDrill(i)}>{r.tenants.length} Tenants</span></td>
-                <td>{r.aiType}</td><td>{r.commercial}</td>
-                <td className="num">{r.usage}</td>
-              </tr>
-            ))}
-            <tr className="grand-total"><td colSpan="5"></td><td className="num">Total: 12,370</td></tr>
+            {row.tenants.map((t,i)=>(<tr key={i}><td>{t[0]}</td><td>{t[1]}</td><td className="num">{t[2]}</td></tr>))}
+            <tr className="grand-total"><td></td><td></td><td className="num">Total: {total}</td></tr>
           </tbody>
         </table>
       </div>
+    );
+  }
+  return (
+    <div className="card" style={{marginBottom:16}}>
+      <div className="toolbar">
+        <span className="count" style={{fontSize:14}}>Functional Usage of AI Features</span>
+        <MonthSelect />
+        <span className="spacer"></span>
+        <ToolSearch />
+        <button className="icon-btn">{I.filter}</button>
+        <button className="icon-btn">{I.sort}</button>
+        <ExportSplit />
+        <button className="icon-btn">{I.overflow}</button>
+      </div>
+      <table>
+        <thead><tr>
+          <th style={{width:'26%'}}>Capability Offering</th><th>Product Name</th><th>Tenant ID</th>
+          <th>AI Type <span className="info-i">{I.info}</span></th><th>Commercial Type</th>
+          <th className="num">Current Usage - AI Traffic</th>
+        </tr></thead>
+        <tbody>
+          {USAGE.map((r,i)=>(
+            <tr key={i}>
+              <td>{r.offering}</td><td>{r.product}</td>
+              <td><span className="link-cell" onClick={()=>setDrill(i)}>{r.tenants.length} Tenants</span></td>
+              <td>{r.aiType}</td><td>{r.commercial}</td>
+              <td className="num">{r.usage}</td>
+            </tr>
+          ))}
+          <tr className="grand-total"><td colSpan="5"></td><td className="num">Total: 12,370</td></tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/* ================= CONSUMPTION & USAGE (merged tab) ================= */
+const SUMMARY = [
+  { title:"Premium AI Features", sub:"Billable premium consumption", total:"24,731", unit:"AI Units",
+    segments:[
+      { label:"CX Agents", value:23830, color:"#8b47d7" },
+      { label:"Account Synopsis", value:721, color:"#168eff" },
+      { label:"Joule for Consultants", value:180, color:"#049f9a" },
+    ] },
+  { title:"Autonomous Enterprise", sub:"Agents & Assistants", total:"541", unit:"AI Units",
+    segments:[
+      { label:"Billing Assistant", value:357, color:"#c87b00" },
+      { label:"Cash Management Assistant", value:184, color:"#75980b" },
+    ] },
+  { title:"Usage of Non-Billable", sub:"Base AI features · no AI Units charged", total:"11,670", unit:"Requests",
+    segments:[
+      { label:"CX AI Toolkit, expenses", value:7570, color:"#049f9a" },
+      { label:"SuccessFactors, image gen.", value:4100, color:"#df1278" },
+    ] },
+];
+
+function Donut({ segments, total, unit }) {
+  const size = 132, stroke = 20, r = (size - stroke) / 2, cx = size/2, cy = size/2;
+  const C = 2 * Math.PI * r;
+  const sum = segments.reduce((s,d)=>s+d.value,0);
+  const [hover, setHover] = useState(null);
+  let off = 0;
+  return (
+    <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} style={{flex:'0 0 auto'}}>
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke="#eceef0" strokeWidth={stroke} />
+      {segments.map((d,i)=>{
+        const len = (d.value/sum) * C;
+        const el = (
+          <circle key={i} cx={cx} cy={cy} r={r} fill="none" stroke={d.color}
+            strokeWidth={hover===i ? stroke+3 : stroke}
+            strokeDasharray={`${len} ${C-len}`} strokeDashoffset={-off}
+            transform={`rotate(-90 ${cx} ${cy})`}
+            style={{cursor:'pointer', transition:'stroke-width .1s'}}
+            onMouseEnter={()=>setHover(i)} onMouseLeave={()=>setHover(null)} />
+        );
+        off += len;
+        return el;
+      })}
+      <text x={cx} y={cy-1} textAnchor="middle" fontSize="19" fontWeight="700" fill="var(--text2)">{total}</text>
+      <text x={cx} y={cy+15} textAnchor="middle" fontSize="10" fill="var(--label)">{unit}</text>
+    </svg>
+  );
+}
+
+function SummaryCard({ item }) {
+  return (
+    <div className="card sum-card">
+      <div className="card-head">
+        <div>
+          <div className="ct">{item.title}</div>
+          <div className="cs">{item.sub}</div>
+        </div>
+        <div className="acts"><button className="icon-btn">{I.overflow}</button></div>
+      </div>
+      <div className="sum-body">
+        <Donut segments={item.segments} total={item.total} unit={item.unit} />
+        <div className="sum-legend">
+          {item.segments.map((s,i)=>(
+            <div className="sum-li" key={i}>
+              <span className="dot2" style={{background:s.color}}></span>
+              <span className="sum-name" title={s.label}>{s.label}</span>
+              <span className="sum-val">{s.value.toLocaleString()}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ConsumptionUsage() {
+  return (
+    <div className="content">
+      <div className="content-title">Business AI Consumption &amp; Usage</div>
+
+      {/* Monthly Consumption line chart (moved from Overview) */}
+      <div className="card chart-card" style={{marginBottom:16}}>
+        <div className="card-head">
+          <div>
+            <div className="ct">Monthly Consumption (last 6 months)</div>
+            <div className="cs">Jun 2026</div>
+          </div>
+          <div className="acts"><button className="icon-btn">{I.overflow}</button></div>
+        </div>
+        <div className="num-header">
+          <span className="num-big">6,149,567</span>
+          <span className="num-cap">Total AI-Units Consumed</span>
+        </div>
+        <div className="divider"></div>
+        <div style={{padding:'10px 20px 0', fontSize:12, color:'var(--label)'}}>Scott Electronics Global AI-Units per customer</div>
+        <div style={{padding:'4px 10px 8px'}}><LineChart /></div>
+        <div className="legend">
+          <span className="li"><span className="mk" style={{borderColor:'var(--c-purple)'}}></span>Scott Electronics Bulgaria</span>
+          <span className="li"><span className="mk" style={{borderColor:'var(--c-orange)'}}></span>Scott Electronics Germany</span>
+          <span className="li"><span className="mk" style={{borderColor:'var(--c-teal)', borderStyle:'dashed'}}></span>Scott Electronics Romania</span>
+        </div>
+        <div className="view-more"><button className="btn-ghost-outline">View more details</button></div>
+      </div>
+
+      {/* High-level summary consumption charts */}
+      <div className="sum-grid">
+        {SUMMARY.map((s,i)=>(<SummaryCard key={i} item={s} />))}
+      </div>
+
+      {/* Consumption table first, then Usage table */}
+      <div className="section-label">Consumption</div>
+      <ConsumptionSection />
+
+      <div className="section-label">Usage</div>
+      <UsageSection />
     </div>
   );
 }
@@ -1063,8 +1169,8 @@ const NAV_DASH = [
   { icon:I.provision, label:"System & Provisioning" },
   { icon:I.users, label:"Users & Contacts" },
 ];
-const TABS = ["Overview","Activation","Consumption","Usage","Balance Statements","Contracts","Cases","Invoices","Contacts"];
-const ACTIVE_TABS = ["Overview","Activation","Consumption","Usage","Balance Statements"];
+const TABS = ["Overview","Activation","Consumption & Usage","Balance Statements","Contracts","Cases","Invoices","Contacts"];
+const ACTIVE_TABS = ["Overview","Activation","Consumption & Usage","Balance Statements"];
 
 function App() {
   const initial = ACTIVE_TABS.includes(decodeURIComponent(location.hash.slice(1))) ? decodeURIComponent(location.hash.slice(1)) : "Overview";
@@ -1135,8 +1241,7 @@ function App() {
 
           {tab==="Overview" && <Overview />}
           {tab==="Activation" && <Activation />}
-          {tab==="Consumption" && <Consumption />}
-          {tab==="Usage" && <Usage />}
+          {tab==="Consumption & Usage" && <ConsumptionUsage />}
           {tab==="Balance Statements" && <BalanceStatements />}
         </div>
       </div>
