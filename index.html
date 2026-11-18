@@ -306,12 +306,16 @@
   /* let chart tooltips escape the card and sit on top of everything */
   .chart-card { overflow: visible; position: relative; z-index: 20; }
   .chart-card svg { overflow: visible; }
+
+  /* one-pager: sticky tab bar acts as in-page nav + anchor scroll offsets */
+  .page-header.sticky-tabs { position: sticky; top: 44px; z-index: 45; }
+  .anchor-sec { scroll-margin-top: 150px; }
 </style>
 </head>
 <body>
 <div id="root"></div>
 <script type="text/babel">
-const { useState, useMemo } = React;
+const { useState, useMemo, useEffect } = React;
 
 /* ---------------- Icons ---------------- */
 const I = {
@@ -1066,6 +1070,20 @@ function UsageTab() {
   );
 }
 
+/* ================= ONE PAGER (all Classic sections stacked, tabs = anchors) ================= */
+const secId = (t) => "sec-" + t.replace(/[^a-zA-Z0-9]+/g, "-");
+function OnePager() {
+  return (
+    <div>
+      <div id={secId("Overview")} className="anchor-sec"><Overview showChart={true} /></div>
+      <div id={secId("Activation")} className="anchor-sec"><Activation /></div>
+      <div id={secId("Consumption")} className="anchor-sec"><ConsumptionTab /></div>
+      <div id={secId("Usage")} className="anchor-sec"><UsageTab /></div>
+      <div id={secId("Balance Statements")} className="anchor-sec"><BalanceStatements /></div>
+    </div>
+  );
+}
+
 /* ================= ACTIVATION ================= */
 const ACT_GROUPS = [
   { pkg:"Joule Premium for Finance Management", rows:[
@@ -1211,8 +1229,9 @@ const ACTIVE_OLD = ["Overview","Activation","Consumption","Usage","Balance State
 
 function App() {
   const [version, setVersion] = useState(() => {
-    try { return localStorage.getItem("baiVersion") === "old" ? "old" : "new"; } catch(e){ return "new"; }
+    try { const v = localStorage.getItem("baiVersion"); return (v==="old"||v==="one") ? v : "new"; } catch(e){ return "new"; }
   });
+  const isOne = version==="one";
   const TABS = version==="new" ? TABS_NEW : TABS_OLD;
   const ACTIVE_TABS = version==="new" ? ACTIVE_NEW : ACTIVE_OLD;
   const hashTab = decodeURIComponent(location.hash.slice(1));
@@ -1223,10 +1242,29 @@ function App() {
     setVersion(v);
     try { localStorage.setItem("baiVersion", v); } catch(e){}
     let t = tab;
-    if (v==="old" && tab==="Consumption & Usage") t = "Consumption";
+    if ((v==="old"||v==="one") && tab==="Consumption & Usage") t = "Consumption";
     else if (v==="new" && (tab==="Consumption" || tab==="Usage")) t = "Consumption & Usage";
     if (t !== tab) setTab(t);
   };
+  const scrollToSec = (t) => {
+    setTabState(t);
+    const el = document.getElementById(secId(t));
+    if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+  };
+  useEffect(() => {
+    if (!isOne) return;
+    const onScroll = () => {
+      let current = ACTIVE_OLD[0];
+      for (let i=0;i<ACTIVE_OLD.length;i++){
+        const el = document.getElementById(secId(ACTIVE_OLD[i]));
+        if (el && el.getBoundingClientRect().top <= 160) current = ACTIVE_OLD[i];
+      }
+      setTabState(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive:true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isOne]);
   const COMPANIES = ["Scott Electronics Global", "Scott Electronics Bulgaria", "Scott Electronics Germany", "Scott Electronics Romania"];
   const [company, setCompany] = useState("Scott Electronics Global");
   const [companyOpen, setCompanyOpen] = useState(false);
@@ -1235,9 +1273,10 @@ function App() {
       <div className="shellbar">
         <div className="logo"><span>SAP</span></div>
         <div className="product">SAP for Me</div>
-        <div className="segmented ver-switch" title="Switch prototype version · Unified = merged Consumption & Usage tab, Classic = previous layout">
+        <div className="segmented ver-switch" title="Switch prototype version · Unified = merged Consumption & Usage tab · Classic = previous layout · One Pager = all sections on one scrollable page">
           <button className={version==="new"?"active":""} onClick={()=>switchVersion("new")}>Unified</button>
           <button className={version==="old"?"active":""} onClick={()=>switchVersion("old")}>Classic</button>
+          <button className={version==="one"?"active":""} onClick={()=>switchVersion("one")}>One Pager</button>
         </div>
         <div className="search"><input placeholder="Search" /><span className="s-icon">{I.search}</span></div>
         <div className="shell-right">
@@ -1263,7 +1302,7 @@ function App() {
         </nav>
 
         <div className="main">
-          <div className="page-header">
+          <div className={"page-header"+(isOne?" sticky-tabs":"")}>
             <div className="ph-top">
               <span className="ph-title">Business AI</span>
               <span className="ph-sep">|</span>
@@ -1288,18 +1327,20 @@ function App() {
                 const enabled = ACTIVE_TABS.includes(t);
                 return (
                   <button key={t} className={"tab "+(tab===t?"active":"")+(enabled?"":" disabled")}
-                    onClick={()=> enabled && setTab(t)}>{t}</button>
+                    onClick={()=> enabled && (isOne ? scrollToSec(t) : setTab(t))}>{t}</button>
                 );
               })}
             </div>
           </div>
 
-          {tab==="Overview" && <Overview showChart={version==="old"} />}
-          {tab==="Activation" && <Activation />}
-          {version==="new" && tab==="Consumption & Usage" && <ConsumptionUsage />}
-          {version==="old" && tab==="Consumption" && <ConsumptionTab />}
-          {version==="old" && tab==="Usage" && <UsageTab />}
-          {tab==="Balance Statements" && <BalanceStatements />}
+          {isOne ? <OnePager /> : <React.Fragment>
+            {tab==="Overview" && <Overview showChart={version==="old"} />}
+            {tab==="Activation" && <Activation />}
+            {version==="new" && tab==="Consumption & Usage" && <ConsumptionUsage />}
+            {version==="old" && tab==="Consumption" && <ConsumptionTab />}
+            {version==="old" && tab==="Usage" && <UsageTab />}
+            {tab==="Balance Statements" && <BalanceStatements />}
+          </React.Fragment>}
         </div>
       </div>
     </div>
