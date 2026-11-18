@@ -76,6 +76,8 @@
   }
   .shellbar .logo span { transform: skewX(10deg); }
   .shellbar .product { font-weight: 700; color: var(--text); font-size: 15px; }
+  .ver-switch { flex: 0 0 auto; margin-left: 6px; }
+  .ver-switch button { padding: 3px 11px; }
   .shellbar .search {
     flex: 1; max-width: 560px; margin: 0 auto; position: relative;
   }
@@ -574,11 +576,42 @@ function EntitlementDialog({ onClose }) {
   );
 }
 
-function Overview() {
+function MonthlyConsumptionCard({ withViewMore }) {
+  return (
+    <div className="card chart-card" style={{marginBottom:16}}>
+      <div className="card-head">
+        <div>
+          <div className="ct">Monthly Consumption (last 6 months)</div>
+          <div className="cs">Jun 2026</div>
+        </div>
+        <div className="acts"><button className="icon-btn">{I.overflow}</button></div>
+      </div>
+      <div className="num-header">
+        <span className="num-big">6,149,567</span>
+        <span className="num-cap">Total AI-Units Consumed</span>
+      </div>
+      <div className="divider"></div>
+      <div style={{padding:'10px 20px 0', fontSize:12, color:'var(--label)'}}>Scott Electronics Global AI-Units per customer</div>
+      <div style={{padding:'4px 10px 8px'}}><LineChart /></div>
+      <div className="legend">
+        <span className="li"><span className="mk" style={{borderColor:'var(--c-purple)'}}></span>Scott Electronics Bulgaria</span>
+        <span className="li"><span className="mk" style={{borderColor:'var(--c-orange)'}}></span>Scott Electronics Germany</span>
+        <span className="li"><span className="mk" style={{borderColor:'var(--c-teal)', borderStyle:'dashed'}}></span>Scott Electronics Romania</span>
+      </div>
+      {withViewMore
+        ? <div className="view-more"><button className="btn-ghost-outline">View more details</button></div>
+        : <div style={{height:12}}></div>}
+    </div>
+  );
+}
+
+function Overview({ showChart }) {
   const [dialog, setDialog] = useState(false);
   return (
     <div className="content">
       <div className="content-title">Business AI Overview</div>
+
+      {showChart && <MonthlyConsumptionCard withViewMore={false} />}
 
       <div className="ov-grid">
         {/* left column */}
@@ -993,28 +1026,7 @@ function ConsumptionUsage() {
       <div className="content-title">Business AI Consumption &amp; Usage</div>
 
       {/* Monthly Consumption line chart (moved from Overview) */}
-      <div className="card chart-card" style={{marginBottom:16}}>
-        <div className="card-head">
-          <div>
-            <div className="ct">Monthly Consumption (last 6 months)</div>
-            <div className="cs">Jun 2026</div>
-          </div>
-          <div className="acts"><button className="icon-btn">{I.overflow}</button></div>
-        </div>
-        <div className="num-header">
-          <span className="num-big">6,149,567</span>
-          <span className="num-cap">Total AI-Units Consumed</span>
-        </div>
-        <div className="divider"></div>
-        <div style={{padding:'10px 20px 0', fontSize:12, color:'var(--label)'}}>Scott Electronics Global AI-Units per customer</div>
-        <div style={{padding:'4px 10px 8px'}}><LineChart /></div>
-        <div className="legend">
-          <span className="li"><span className="mk" style={{borderColor:'var(--c-purple)'}}></span>Scott Electronics Bulgaria</span>
-          <span className="li"><span className="mk" style={{borderColor:'var(--c-orange)'}}></span>Scott Electronics Germany</span>
-          <span className="li"><span className="mk" style={{borderColor:'var(--c-teal)', borderStyle:'dashed'}}></span>Scott Electronics Romania</span>
-        </div>
-        <div className="view-more"><button className="btn-ghost-outline">View more details</button></div>
-      </div>
+      <MonthlyConsumptionCard withViewMore={true} />
 
       {/* High-level summary consumption charts */}
       <div className="sum-grid">
@@ -1026,6 +1038,24 @@ function ConsumptionUsage() {
       <ConsumptionSection />
 
       <div className="section-label">Usage</div>
+      <UsageSection />
+    </div>
+  );
+}
+
+/* Previous-version standalone tabs (Consumption and Usage shown separately) */
+function ConsumptionTab() {
+  return (
+    <div className="content">
+      <div className="content-title">Business AI Consumption</div>
+      <ConsumptionSection />
+    </div>
+  );
+}
+function UsageTab() {
+  return (
+    <div className="content">
+      <div className="content-title">Base AI Usage</div>
       <UsageSection />
     </div>
   );
@@ -1169,13 +1199,29 @@ const NAV_DASH = [
   { icon:I.provision, label:"System & Provisioning" },
   { icon:I.users, label:"Users & Contacts" },
 ];
-const TABS = ["Overview","Activation","Consumption & Usage","Balance Statements","Contracts","Cases","Invoices","Contacts"];
-const ACTIVE_TABS = ["Overview","Activation","Consumption & Usage","Balance Statements"];
+const TABS_NEW = ["Overview","Activation","Consumption & Usage","Balance Statements","Contracts","Cases","Invoices","Contacts"];
+const ACTIVE_NEW = ["Overview","Activation","Consumption & Usage","Balance Statements"];
+const TABS_OLD = ["Overview","Activation","Consumption","Usage","Balance Statements","Contracts","Cases","Invoices","Contacts"];
+const ACTIVE_OLD = ["Overview","Activation","Consumption","Usage","Balance Statements"];
 
 function App() {
-  const initial = ACTIVE_TABS.includes(decodeURIComponent(location.hash.slice(1))) ? decodeURIComponent(location.hash.slice(1)) : "Overview";
-  const [tab, setTabState] = useState(initial);
+  const [version, setVersion] = useState(() => {
+    try { return localStorage.getItem("baiVersion") === "old" ? "old" : "new"; } catch(e){ return "new"; }
+  });
+  const TABS = version==="new" ? TABS_NEW : TABS_OLD;
+  const ACTIVE_TABS = version==="new" ? ACTIVE_NEW : ACTIVE_OLD;
+  const hashTab = decodeURIComponent(location.hash.slice(1));
+  const [tab, setTabState] = useState(ACTIVE_TABS.includes(hashTab) ? hashTab : "Overview");
   const setTab = (t) => { setTabState(t); location.hash = encodeURIComponent(t); };
+  const switchVersion = (v) => {
+    if (v === version) return;
+    setVersion(v);
+    try { localStorage.setItem("baiVersion", v); } catch(e){}
+    let t = tab;
+    if (v==="old" && tab==="Consumption & Usage") t = "Consumption";
+    else if (v==="new" && (tab==="Consumption" || tab==="Usage")) t = "Consumption & Usage";
+    if (t !== tab) setTab(t);
+  };
   const COMPANIES = ["Scott Electronics Global", "Scott Electronics Bulgaria", "Scott Electronics Germany", "Scott Electronics Romania"];
   const [company, setCompany] = useState("Scott Electronics Global");
   const [companyOpen, setCompanyOpen] = useState(false);
@@ -1184,6 +1230,10 @@ function App() {
       <div className="shellbar">
         <div className="logo"><span>SAP</span></div>
         <div className="product">SAP for Me</div>
+        <div className="segmented ver-switch" title="Switch prototype version · Unified = merged Consumption & Usage tab, Classic = previous layout">
+          <button className={version==="new"?"active":""} onClick={()=>switchVersion("new")}>Unified</button>
+          <button className={version==="old"?"active":""} onClick={()=>switchVersion("old")}>Classic</button>
+        </div>
         <div className="search"><input placeholder="Search" /><span className="s-icon">{I.search}</span></div>
         <div className="shell-right">
           <span className="explore">Explore SAP</span>
@@ -1239,9 +1289,11 @@ function App() {
             </div>
           </div>
 
-          {tab==="Overview" && <Overview />}
+          {tab==="Overview" && <Overview showChart={version==="old"} />}
           {tab==="Activation" && <Activation />}
-          {tab==="Consumption & Usage" && <ConsumptionUsage />}
+          {version==="new" && tab==="Consumption & Usage" && <ConsumptionUsage />}
+          {version==="old" && tab==="Consumption" && <ConsumptionTab />}
+          {version==="old" && tab==="Usage" && <UsageTab />}
           {tab==="Balance Statements" && <BalanceStatements />}
         </div>
       </div>
