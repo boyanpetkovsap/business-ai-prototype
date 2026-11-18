@@ -894,63 +894,79 @@ const USAGE = [
   { offering:"CX AI Toolkit, expenses", product:"SAP AI Services", aiType:"AI Agents", commercial:"Base", usage:"7570",
     tenants:[["740116977","Porchecar","7570"]] },
 ];
-function UsageSection() {
-  const [drill, setDrill] = useState(null); // index
-  if (drill !== null) {
-    const row = USAGE[drill];
-    const total = row.tenants.reduce((s,t)=>s+parseInt(t[2].replace(/,/g,'')),0).toLocaleString();
-    return (
-      <div className="card" style={{marginBottom:16}}>
-        <div className="toolbar">
-          <button className="back-link" onClick={()=>setDrill(null)}>{I.chevRight && <span style={{transform:'rotate(180deg)', display:'inline-flex'}}>{I.chevRight}</span>}Back</button>
-          <span className="count" style={{marginLeft:8, fontSize:14}}>{row.offering} - Usage by tenant</span>
-          <MonthSelect />
-          <span className="spacer"></span>
-          <ToolSearch />
-          <button className="icon-btn">{I.filter}</button>
-          <button className="icon-btn">{I.sort}</button>
-          <button className="icon-btn">{I.overflow}</button>
-        </div>
-        <table>
-          <thead><tr><th style={{width:'40%'}}>Tenant ID</th><th>Tenants Name</th><th className="num">Current Usage - AI Traffic</th></tr></thead>
-          <tbody>
-            {row.tenants.map((t,i)=>(<tr key={i}><td>{t[0]}</td><td>{t[1]}</td><td className="num">{t[2]}</td></tr>))}
-            <tr className="grand-total"><td></td><td></td><td className="num">Total: {total}</td></tr>
-          </tbody>
-        </table>
-      </div>
-    );
-  }
+function TenantDrillTable({ row, onBack }) {
+  const total = row.tenants.reduce((s,t)=>s+parseInt(t[2].replace(/,/g,'')),0).toLocaleString();
   return (
-    <div className="card" style={{marginBottom:16}}>
+    <React.Fragment>
       <div className="toolbar">
-        <span className="count" style={{fontSize:14}}>Functional Usage of AI Features</span>
+        {onBack && <button className="back-link" onClick={onBack}><span style={{transform:'rotate(180deg)', display:'inline-flex'}}>{I.chevRight}</span>Back</button>}
+        <span className="count" style={{marginLeft: onBack?8:0, fontSize:14}}>{row.offering} - Usage by tenant</span>
         <MonthSelect />
         <span className="spacer"></span>
         <ToolSearch />
         <button className="icon-btn">{I.filter}</button>
         <button className="icon-btn">{I.sort}</button>
-        <ExportSplit />
         <button className="icon-btn">{I.overflow}</button>
       </div>
       <table>
-        <thead><tr>
-          <th style={{width:'26%'}}>Capability Offering</th><th>Product Name</th><th>Tenant ID</th>
-          <th>AI Type <span className="info-i">{I.info}</span></th><th>Commercial Type</th>
-          <th className="num">Current Usage - AI Traffic</th>
-        </tr></thead>
+        <thead><tr><th style={{width:'40%'}}>Tenant ID</th><th>Tenants Name</th><th className="num">Current Usage - AI Traffic</th></tr></thead>
         <tbody>
-          {USAGE.map((r,i)=>(
-            <tr key={i}>
-              <td>{r.offering}</td><td>{r.product}</td>
-              <td><span className="link-cell" onClick={()=>setDrill(i)}>{r.tenants.length} Tenants</span></td>
-              <td>{r.aiType}</td><td>{r.commercial}</td>
-              <td className="num">{r.usage}</td>
-            </tr>
-          ))}
-          <tr className="grand-total"><td colSpan="5"></td><td className="num">Total: 12,370</td></tr>
+          {row.tenants.map((t,i)=>(<tr key={i}><td>{t[0]}</td><td>{t[1]}</td><td className="num">{t[2]}</td></tr>))}
+          <tr className="grand-total"><td></td><td></td><td className="num">Total: {total}</td></tr>
         </tbody>
       </table>
+    </React.Fragment>
+  );
+}
+function UsageSection({ modal }) {
+  const [drill, setDrill] = useState(null); // index
+  if (drill !== null && !modal) {
+    return (
+      <div className="card" style={{marginBottom:16}}>
+        <TenantDrillTable row={USAGE[drill]} onBack={()=>setDrill(null)} />
+      </div>
+    );
+  }
+  return (
+    <div style={{position:'relative'}}>
+      <div className="card" style={{marginBottom:16}}>
+        <div className="toolbar">
+          <span className="count" style={{fontSize:14}}>Functional Usage of AI Features</span>
+          <MonthSelect />
+          <span className="spacer"></span>
+          <ToolSearch />
+          <button className="icon-btn">{I.filter}</button>
+          <button className="icon-btn">{I.sort}</button>
+          <ExportSplit />
+          <button className="icon-btn">{I.overflow}</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th style={{width:'26%'}}>Capability Offering</th><th>Product Name</th><th>Tenant ID</th>
+            <th>AI Type <span className="info-i">{I.info}</span></th><th>Commercial Type</th>
+            <th className="num">Current Usage - AI Traffic</th>
+          </tr></thead>
+          <tbody>
+            {USAGE.map((r,i)=>(
+              <tr key={i}>
+                <td>{r.offering}</td><td>{r.product}</td>
+                <td><span className="link-cell" onClick={()=>setDrill(i)}>{r.tenants.length} Tenants</span></td>
+                <td>{r.aiType}</td><td>{r.commercial}</td>
+                <td className="num">{r.usage}</td>
+              </tr>
+            ))}
+            <tr className="grand-total"><td colSpan="5"></td><td className="num">Total: 12,370</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {modal && drill !== null && (
+        <React.Fragment>
+          <div className="overlay" onClick={()=>setDrill(null)} />
+          <div className="card" style={{position:'absolute', top:0, left:0, right:0, zIndex:101, boxShadow:'0 16px 40px rgba(0,0,0,.3)'}} onClick={e=>e.stopPropagation()}>
+            <TenantDrillTable row={USAGE[drill]} />
+          </div>
+        </React.Fragment>
+      )}
     </div>
   );
 }
@@ -1061,11 +1077,11 @@ function ConsumptionTab() {
     </div>
   );
 }
-function UsageTab() {
+function UsageTab({ modal }) {
   return (
     <div className="content">
       <div className="content-title">Base AI Usage</div>
-      <UsageSection />
+      <UsageSection modal={modal} />
     </div>
   );
 }
@@ -1078,7 +1094,7 @@ function OnePager() {
       <div id={secId("Overview")} className="anchor-sec"><Overview showChart={true} /></div>
       <div id={secId("Activation")} className="anchor-sec"><Activation /></div>
       <div id={secId("Consumption")} className="anchor-sec"><ConsumptionTab /></div>
-      <div id={secId("Usage")} className="anchor-sec"><UsageTab /></div>
+      <div id={secId("Usage")} className="anchor-sec"><UsageTab modal={true} /></div>
       <div id={secId("Balance Statements")} className="anchor-sec"><BalanceStatements /></div>
     </div>
   );
