@@ -611,7 +611,12 @@ function Overview({ showChart }) {
     <div className="content">
       <div className="content-title">Business AI Overview</div>
 
-      {showChart && <MonthlyConsumptionCard withViewMore={false} />}
+      {showChart && <MonthlyConsumptionCard withViewMore={true} />}
+      {showChart && (
+        <div className="sum-grid" style={{marginBottom:16}}>
+          {SUMMARY.map((s,i)=>(<SummaryCard key={i} item={s} />))}
+        </div>
+      )}
 
       <div className="ov-grid">
         {/* left column */}
