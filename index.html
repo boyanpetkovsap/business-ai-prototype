@@ -243,13 +243,13 @@
   .ov-col { display: flex; flex-direction: column; gap: 16px; }
   .card-head { display: flex; align-items: flex-start; padding: 16px 20px 10px; }
   .card-head .ct { font-weight: 700; color: var(--text); font-size: 15px; }
-  .card-head .cs { color: var(--label); font-size: 12px; margin-top: 2px; }
+  .card-head .cs { color: var(--label); font-size: 13px; margin-top: 2px; }
   .card-head .acts { margin-left: auto; display: flex; gap: 6px; color: var(--link); }
   .num-header { padding: 0 20px 10px; }
   .num-big { font-size: 34px; font-weight: 400; color: var(--c-blue); letter-spacing: -0.5px; }
   .num-cap { font-size: 13px; font-weight: 700; color: var(--link); margin-left: 8px; }
   .divider { height: 1px; background: var(--border); margin: 4px 0; }
-  .legend { display: flex; gap: 20px; padding: 10px 20px 4px; font-size: 12px; color: var(--text2); }
+  .legend { display: flex; gap: 20px; padding: 10px 20px 4px; font-size: 13px; font-weight: 700; color: var(--text2); }
   .legend .li { display: flex; align-items: center; gap: 6px; }
   .legend .mk { width: 22px; height: 0; border-top: 3px solid; }
 
@@ -298,10 +298,12 @@
   .sum-card { display: flex; flex-direction: column; }
   .sum-body { display: flex; align-items: center; gap: 14px; padding: 2px 20px 18px; flex: 1; }
   .sum-legend { display: flex; flex-direction: column; gap: 9px; flex: 1; min-width: 0; }
-  .sum-li { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text2); }
-  .sum-li .dot2 { width: 10px; height: 10px; border-radius: 2px; flex: 0 0 auto; }
-  .sum-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .sum-val { font-weight: 700; color: var(--text2); white-space: nowrap; }
+  .sum-li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text2); }
+  .sum-li .dot2 { width: 10px; height: 10px; border-radius: 2px; flex: 0 0 auto; margin-top: 3px; }
+  .sum-info { flex: 1; min-width: 0; }
+  .sum-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+  .sum-meta { display: block; font-size: 12px; color: var(--label); margin-top: 2px; }
+  .sum-val { font-weight: 700; color: var(--text2); white-space: nowrap; align-self: flex-start; }
 
   /* let chart tooltips escape the card and sit on top of everything */
   .chart-card { overflow: visible; position: relative; z-index: 20; }
@@ -609,14 +611,14 @@ function MonthlyConsumptionCard({ withViewMore }) {
   );
 }
 
-function Overview({ showChart }) {
+function Overview({ showChart, showSummary }) {
   const [dialog, setDialog] = useState(false);
   return (
     <div className="content">
       <div className="content-title">Business AI Overview</div>
 
       {showChart && <MonthlyConsumptionCard withViewMore={true} />}
-      {showChart && (
+      {showSummary && (
         <div className="sum-grid" style={{marginBottom:16}}>
           {SUMMARY.map((s,i)=>(<SummaryCard key={i} item={s} />))}
         </div>
@@ -894,6 +896,44 @@ const USAGE = [
   { offering:"CX AI Toolkit, expenses", product:"SAP AI Services", aiType:"AI Agents", commercial:"Base", usage:"7570",
     tenants:[["740116977","Porchecar","7570"]] },
 ];
+
+/* Expanded Usage data (12 rows) used by Unified 1 / Unified 2.
+   The five rows carrying a `trend` (12-month history) and `color` feed the
+   "Usage of Non-Billable" line chart as the top-5 most-used offerings. */
+const USAGE_FULL = [
+  { offering:"CX AI Toolkit, expenses", product:"SAP AI Services", aiType:"AI Agents", commercial:"Base", usage:"7,570",
+    color:"#8b47d7", trend:[3200,4100,2800,5300,3600,6100,4400,7000,5200,6800,4900,7570],
+    tenants:[["740116977","Porchecar","4,570"],["740174122","Bentley","2,000"],["740407676","Seatsa","1,000"]] },
+  { offering:"SAP S/4HANA, journal entry proposal", product:"SAP S/4HANA Cloud", aiType:"AI Features", commercial:"Base", usage:"6,240",
+    color:"#c87b00", trend:[2800,1900,3700,2400,4800,3100,5500,3800,6240,4200,5700,6240],
+    tenants:[["740116977","Porchecar","3,240"],["740512003","Audic","2,000"],["740698210","Volksauto","1,000"]] },
+  { offering:"SAP Ariba, guided sourcing assistant", product:"SAP Ariba", aiType:"Joule", commercial:"Base", usage:"5,180",
+    color:"#049f9a", trend:[1800,3200,2100,4400,2900,3800,1600,4900,3100,5180,2700,5180],
+    tenants:[["740174122","Bentley","2,180"],["740407676","Seatsa","2,000"],["740512003","Audic","1,000"]] },
+  { offering:"SAP SuccessFactors, image generation for learning", product:"SAP SuccessFactors", aiType:"AI Features", commercial:"Base", usage:"4,100",
+    color:"#168eff", trend:[2200,1400,3300,2000,3800,2600,4100,1900,3600,2800,4100,4100],
+    tenants:[["740116977","Porchecar","500"],["740174122","Bentley","600"],["740407676","Seatsa","3,000"]] },
+  { offering:"SAP Concur, expense audit", product:"SAP Concur", aiType:"AI Features", commercial:"Base", usage:"3,920",
+    color:"#df1278", trend:[1500,2800,1200,3500,2200,3920,1800,3300,2600,3920,2100,3920],
+    tenants:[["740698210","Volksauto","1,920"],["740512003","Audic","1,200"],["740116977","Porchecar","800"]] },
+  { offering:"SAP Fieldglass, worker classification", product:"SAP Fieldglass", aiType:"AI Features", commercial:"Base", usage:"2,610",
+    tenants:[["740174122","Bentley","1,610"],["740407676","Seatsa","1,000"]] },
+  { offering:"SAP SuccessFactors, writing assistant", product:"SAP SuccessFactors", aiType:"Joule", commercial:"Base", usage:"1,870",
+    tenants:[["740116977","Porchecar","870"],["740512003","Audic","1,000"]] },
+  { offering:"SAP Customer Data Cloud, consent insights", product:"SAP Customer Data Cloud", aiType:"AI Features", commercial:"Base", usage:"1,540",
+    tenants:[["740698210","Volksauto","540"],["740174122","Bentley","1,000"]] },
+  { offering:"SAP Build, process automation copilot", product:"SAP Build", aiType:"Joule", commercial:"Base", usage:"1,220",
+    tenants:[["740407676","Seatsa","220"],["740116977","Porchecar","1,000"]] },
+  { offering:"SAP Analytics Cloud, smart predict", product:"SAP Analytics Cloud", aiType:"AI Features", commercial:"Base", usage:"980",
+    tenants:[["740512003","Audic","480"],["740698210","Volksauto","500"]] },
+  { offering:"SAP Datasphere, data enrichment", product:"SAP Datasphere", aiType:"AI Features", commercial:"Base", usage:"640",
+    tenants:[["740174122","Bentley","640"]] },
+  { offering:"SAP Integration Suite, mapping assistant", product:"SAP Integration Suite", aiType:"AI Features", commercial:"Base", usage:"410",
+    tenants:[["740116977","Porchecar","410"]] },
+];
+const UM_SHORT = ["Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec","Jan","Feb","Mar"];
+const UM_YEAR  = ["2025","","","","","","","","","2026","",""];
+const UM_FULL  = ["April 2025","May 2025","June 2025","July 2025","August 2025","September 2025","October 2025","November 2025","December 2025","January 2026","February 2026","March 2026"];
 function TenantDrillTable({ row, onBack }) {
   const total = row.tenants.reduce((s,t)=>s+parseInt(t[2].replace(/,/g,'')),0).toLocaleString();
   return (
@@ -918,12 +958,14 @@ function TenantDrillTable({ row, onBack }) {
     </React.Fragment>
   );
 }
-function UsageSection({ modal }) {
+function UsageSection({ modal, data }) {
+  const rows = data || USAGE;
   const [drill, setDrill] = useState(null); // index
+  const grand = rows.reduce((s,r)=>s+parseInt(r.usage.replace(/,/g,''),10),0).toLocaleString();
   if (drill !== null && !modal) {
     return (
       <div className="card" style={{marginBottom:16}}>
-        <TenantDrillTable row={USAGE[drill]} onBack={()=>setDrill(null)} />
+        <TenantDrillTable row={rows[drill]} onBack={()=>setDrill(null)} />
       </div>
     );
   }
@@ -947,7 +989,7 @@ function UsageSection({ modal }) {
             <th className="num">Current Usage - AI Traffic</th>
           </tr></thead>
           <tbody>
-            {USAGE.map((r,i)=>(
+            {rows.map((r,i)=>(
               <tr key={i}>
                 <td>{r.offering}</td><td>{r.product}</td>
                 <td><span className="link-cell" onClick={()=>setDrill(i)}>{r.tenants.length} Tenants</span></td>
@@ -955,7 +997,7 @@ function UsageSection({ modal }) {
                 <td className="num">{r.usage}</td>
               </tr>
             ))}
-            <tr className="grand-total"><td colSpan="5"></td><td className="num">Total: 12,370</td></tr>
+            <tr className="grand-total"><td colSpan="5"></td><td className="num">Total: {grand}</td></tr>
           </tbody>
         </table>
       </div>
@@ -963,7 +1005,7 @@ function UsageSection({ modal }) {
         <React.Fragment>
           <div className="overlay" onClick={()=>setDrill(null)} />
           <div className="card" style={{position:'absolute', top:0, left:0, right:0, zIndex:101, boxShadow:'0 16px 40px rgba(0,0,0,.3)'}} onClick={e=>e.stopPropagation()}>
-            <TenantDrillTable row={USAGE[drill]} />
+            <TenantDrillTable row={rows[drill]} />
           </div>
         </React.Fragment>
       )}
@@ -975,19 +1017,19 @@ function UsageSection({ modal }) {
 const SUMMARY = [
   { title:"Premium AI Features", sub:"Billable premium consumption", total:"24,731", unit:"AI Units",
     segments:[
-      { label:"CX Agents", value:23830, color:"#8b47d7" },
-      { label:"Account Synopsis", value:721, color:"#168eff" },
-      { label:"Joule for Consultants", value:180, color:"#049f9a" },
+      { label:"CX Agents", value:23830, color:"#8b47d7", usage:"47,660 Requests", metric:"0.5 units per request", trend:[12000,26500,9000,28500,13500,30000,10500,27500,15500,24000,10000,23830] },
+      { label:"Account Synopsis", value:721, color:"#168eff", usage:"1,435 Requests", metric:"0.5 units per request", trend:[300,1150,220,1350,480,1250,260,1450,560,1000,340,721] },
+      { label:"Joule for Consultants", value:180, color:"#049f9a", usage:"20 Requests", metric:"N/A", trend:[60,340,30,400,110,360,50,420,140,290,70,180] },
     ] },
   { title:"Autonomous Enterprise", sub:"Agents & Assistants", total:"541", unit:"AI Units",
     segments:[
-      { label:"Billing Assistant", value:357, color:"#c87b00" },
-      { label:"Cash Management Assistant", value:184, color:"#75980b" },
+      { label:"Billing Assistant", value:357, color:"#c87b00", usage:"87,400 Actions", metric:"0.001–0.02 units per action", trend:[120,560,80,650,210,600,100,690,250,520,140,357] },
+      { label:"Cash Management Assistant", value:184, color:"#75980b", usage:"35,600 Actions", metric:"0.001–0.02 units per action", trend:[60,350,30,420,110,370,50,440,130,300,70,184] },
     ] },
   { title:"Usage of Non-Billable", sub:"Base AI features · no AI Units charged", total:"11,670", unit:"Requests",
     segments:[
-      { label:"CX AI Toolkit, expenses", value:7570, color:"#049f9a" },
-      { label:"SuccessFactors, image gen.", value:4100, color:"#df1278" },
+      { label:"CX AI Toolkit, expenses", value:7570, color:"#049f9a", usage:"7,570 Requests", metric:"0.5 units per request" },
+      { label:"SuccessFactors, image gen.", value:4100, color:"#df1278", usage:"4,100 Requests", metric:"N/A" },
     ] },
 ];
 
@@ -1027,7 +1069,10 @@ function SummaryCard({ item }) {
           <div className="ct">{item.title}</div>
           <div className="cs">{item.sub}</div>
         </div>
-        <div className="acts"><button className="icon-btn">{I.overflow}</button></div>
+        <div className="acts">
+          <MonthSelect />
+          <button className="icon-btn">{I.overflow}</button>
+        </div>
       </div>
       <div className="sum-body">
         <Donut segments={item.segments} total={item.total} unit={item.unit} />
@@ -1035,7 +1080,10 @@ function SummaryCard({ item }) {
           {item.segments.map((s,i)=>(
             <div className="sum-li" key={i}>
               <span className="dot2" style={{background:s.color}}></span>
-              <span className="sum-name" title={s.label}>{s.label}</span>
+              <div className="sum-info">
+                <span className="sum-name" title={s.label}>{s.label}</span>
+                <span className="sum-meta">{s.usage} · {s.metric}</span>
+              </div>
               <span className="sum-val">{s.value.toLocaleString()}</span>
             </div>
           ))}
@@ -1045,25 +1093,151 @@ function SummaryCard({ item }) {
   );
 }
 
-function ConsumptionUsage() {
+/* 12-month multi-series trend line chart (top-5 Usage offerings) */
+function TrendLineChart({ series, unit }) {
+  const W = 1360, H = 250, padL = 52, padR = 20, padT = 16, padB = 46;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const rawMax = Math.max(...series.flatMap(s=>s.pts));
+  const maxY = Math.max(2000, Math.ceil(rawMax/2000)*2000);
+  const n = 12;
+  const xs = Array.from({length:n},(_,i)=> padL + (i/(n-1))*plotW);
+  const Y = v => padT + plotH - (v/maxY)*plotH;
+  const steps = 4;
+  const grid = Array.from({length:steps+1},(_,i)=> (maxY/steps)*i);
+  const [hover, setHover] = useState(null); // {si, pi}
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} style={{width:'100%', height:'auto', overflow:'visible'}}>
+      {grid.map((g,i)=>(
+        <g key={i}>
+          <line x1={padL} x2={W-padR} y1={Y(g)} y2={Y(g)} stroke="#eceef0" strokeWidth="1" />
+          <text x={padL-8} y={Y(g)+4} textAnchor="end" fontSize="11" fill="var(--label)">{g.toLocaleString()}</text>
+        </g>
+      ))}
+      <line x1={padL} x2={padL} y1={padT} y2={padT+plotH} stroke="#d9d9d9" strokeWidth="1" />
+      {series.map(s=>(
+        <polyline key={s.name} fill="none" stroke={s.color} strokeWidth="2"
+          points={s.pts.map((v,i)=>`${xs[i]},${Y(v)}`).join(" ")} />
+      ))}
+      {series.map((s,si)=> s.pts.map((v,pi)=>(
+        <g key={s.name+pi}>
+          <circle cx={xs[pi]} cy={Y(v)} r={hover && hover.si===si && hover.pi===pi ? 4.5 : 2.5} fill={s.color} />
+          <circle cx={xs[pi]} cy={Y(v)} r="8" fill="transparent" style={{cursor:'pointer'}}
+            onMouseEnter={()=>setHover({si,pi})} onMouseLeave={()=>setHover(null)} />
+        </g>
+      )))}
+      {UM_SHORT.map((m,i)=>(
+        <g key={i}>
+          <text x={xs[i]} y={padT+plotH+16} textAnchor="middle" fontSize="11" fill="var(--label)">{m}</text>
+          {UM_YEAR[i] && <text x={xs[i]} y={padT+plotH+29} textAnchor="middle" fontSize="11" fill="var(--label)">{UM_YEAR[i]}</text>}
+        </g>
+      ))}
+      {hover && (()=>{
+        const s = series[hover.si]; const v = s.pts[hover.pi];
+        const cx = xs[hover.pi], cy = Y(v);
+        const l1 = s.name + " · " + UM_FULL[hover.pi];
+        const l2 = v.toLocaleString() + " " + unit;
+        const tw = Math.max(l1.length, l2.length) * 6.0 + 22;
+        let left = cx - tw/2; left = Math.max(2, Math.min(left, W - 2 - tw));
+        const bh = 38, ty = cy - 12;
+        return (
+          <g pointerEvents="none">
+            <rect x={left} y={ty-bh} width={tw} height={bh} rx="5" fill="#1d2d3e" />
+            <circle cx={left+13} cy={ty-bh+13} r="4" fill={s.color} />
+            <text x={left+tw/2+6} y={ty-bh+14} textAnchor="middle" fontSize="11" fill="#ffffff" fontWeight="600">{l1}</text>
+            <text x={left+tw/2} y={ty-bh+30} textAnchor="middle" fontSize="11" fill="#dfe7ef">{l2}</text>
+            <path d={`M${cx-5},${ty} L${cx+5},${ty} L${cx},${ty+5} Z`} fill="#1d2d3e" />
+          </g>
+        );
+      })()}
+    </svg>
+  );
+}
+
+/* Generic line-chart card: title, subtitle, series, and a big current-month total. */
+function TrendCard({ title, sub, series, unit, capLabel }) {
+  const totalNow = series.reduce((s,ser)=>s+ser.pts[ser.pts.length-1],0).toLocaleString();
+  return (
+    <div className="card chart-card">
+      <div className="card-head">
+        <div>
+          <div className="ct">{title}</div>
+          <div className="cs">{sub}</div>
+        </div>
+        <div className="acts">
+          <button className="icon-btn">{I.overflow}</button>
+        </div>
+      </div>
+      <div className="num-header">
+        <span className="num-big">{totalNow}</span>
+        <span className="num-cap">{capLabel}</span>
+      </div>
+      <div className="divider"></div>
+      <div style={{padding:'4px 10px 8px'}}><TrendLineChart series={series} unit={unit} /></div>
+      <div className="legend" style={{flexWrap:'wrap', rowGap:6}}>
+        {series.map((s,i)=>(
+          <span className="li" key={i}><span className="mk" style={{borderColor:s.color}}></span>{s.name}</span>
+        ))}
+      </div>
+      <div style={{height:12}}></div>
+    </div>
+  );
+}
+
+/* Replaces the "Usage of Non-Billable" donut in Unified 1 / Unified 2:
+   top-5 most-used Base AI offerings over the last 12 months. */
+function NonBillableTrendCard() {
+  const chartRows = USAGE_FULL.filter(r=>r.trend).slice()
+    .sort((a,b)=> b.trend[b.trend.length-1] - a.trend[a.trend.length-1]).slice(0,5);
+  const series = chartRows.map(r=>({ name:r.offering, color:r.color, pts:r.trend }));
+  return <TrendCard title="Usage of Non-Billable" sub="Top 5 Base AI offerings · last 12 months"
+    series={series} unit="Requests" capLabel="Requests · current month" />;
+}
+
+/* Line-chart version of a SummaryCard's donut (Unified 2): each pie segment
+   becomes a 12-month line. */
+function SummaryTrendCard({ item }) {
+  const series = item.segments.map(s=>({ name:s.label, color:s.color, pts:s.trend }));
+  return <TrendCard title={item.title} sub={item.sub + " · last 12 months"}
+    series={series} unit={item.unit} capLabel={item.unit + " · current month"} />;
+}
+
+function ConsumptionUsage({ uMode, u2 }) {
   return (
     <div className="content">
       <div className="content-title">Business AI Consumption &amp; Usage</div>
 
-      {/* Monthly Consumption line chart (moved from Overview) */}
-      <MonthlyConsumptionCard withViewMore={true} />
+      {/* Unified: Monthly Consumption chart here. Unified 1/2: chart moved to Overview. */}
+      {!uMode && <MonthlyConsumptionCard withViewMore={true} />}
 
       {/* High-level summary consumption charts */}
-      <div className="sum-grid">
-        {SUMMARY.map((s,i)=>(<SummaryCard key={i} item={s} />))}
-      </div>
+      {uMode ? (
+        <React.Fragment>
+          {u2 ? (
+            /* Unified 2: the two pie charts become line charts too. */
+            <React.Fragment>
+              <SummaryTrendCard item={SUMMARY[0]} />
+              <div style={{marginTop:16}}><SummaryTrendCard item={SUMMARY[1]} /></div>
+            </React.Fragment>
+          ) : (
+            <div className="sum-grid" style={{gridTemplateColumns:'1fr 1fr'}}>
+              <SummaryCard item={SUMMARY[0]} />
+              <SummaryCard item={SUMMARY[1]} />
+            </div>
+          )}
+          <div style={{marginTop:16}}><NonBillableTrendCard /></div>
+        </React.Fragment>
+      ) : (
+        <div className="sum-grid">
+          {SUMMARY.map((s,i)=>(<SummaryCard key={i} item={s} />))}
+        </div>
+      )}
 
       {/* Consumption table first, then Usage table */}
       <div className="section-label">Consumption</div>
       <ConsumptionSection />
 
       <div className="section-label">Usage</div>
-      <UsageSection />
+      <UsageSection data={uMode ? USAGE_FULL : USAGE} />
     </div>
   );
 }
@@ -1091,7 +1265,7 @@ const secId = (t) => "sec-" + t.replace(/[^a-zA-Z0-9]+/g, "-");
 function OnePager() {
   return (
     <div>
-      <div id={secId("Overview")} className="anchor-sec"><Overview showChart={true} /></div>
+      <div id={secId("Overview")} className="anchor-sec"><Overview showChart={true} showSummary={true} /></div>
       <div id={secId("Activation")} className="anchor-sec"><Activation /></div>
       <div id={secId("Consumption")} className="anchor-sec"><ConsumptionTab /></div>
       <div id={secId("Usage")} className="anchor-sec"><UsageTab modal={true} /></div>
@@ -1245,11 +1419,13 @@ const ACTIVE_OLD = ["Overview","Activation","Consumption","Usage","Balance State
 
 function App() {
   const [version, setVersion] = useState(() => {
-    try { const v = localStorage.getItem("baiVersion"); return (v==="old"||v==="one") ? v : "new"; } catch(e){ return "new"; }
+    try { const v = localStorage.getItem("baiVersion"); return ["old","one","u1","u2"].includes(v) ? v : "new"; } catch(e){ return "new"; }
   });
   const isOne = version==="one";
-  const TABS = version==="new" ? TABS_NEW : TABS_OLD;
-  const ACTIVE_TABS = version==="new" ? ACTIVE_NEW : ACTIVE_OLD;
+  const isU = version==="u1" || version==="u2";
+  const isUnifiedFamily = version==="new" || isU;
+  const TABS = isUnifiedFamily ? TABS_NEW : TABS_OLD;
+  const ACTIVE_TABS = isUnifiedFamily ? ACTIVE_NEW : ACTIVE_OLD;
   const hashTab = decodeURIComponent(location.hash.slice(1));
   const [tab, setTabState] = useState(ACTIVE_TABS.includes(hashTab) ? hashTab : "Overview");
   const setTab = (t) => { setTabState(t); location.hash = encodeURIComponent(t); };
@@ -1257,9 +1433,10 @@ function App() {
     if (v === version) return;
     setVersion(v);
     try { localStorage.setItem("baiVersion", v); } catch(e){}
+    const toUnified = (x)=> x==="new"||x==="u1"||x==="u2";
     let t = tab;
-    if ((v==="old"||v==="one") && tab==="Consumption & Usage") t = "Consumption";
-    else if (v==="new" && (tab==="Consumption" || tab==="Usage")) t = "Consumption & Usage";
+    if (!toUnified(v) && tab==="Consumption & Usage") t = "Consumption";
+    else if (toUnified(v) && (tab==="Consumption" || tab==="Usage")) t = "Consumption & Usage";
     if (t !== tab) setTab(t);
   };
   const scrollToSec = (t) => {
@@ -1289,10 +1466,12 @@ function App() {
       <div className="shellbar">
         <div className="logo"><span>SAP</span></div>
         <div className="product">SAP for Me</div>
-        <div className="segmented ver-switch" title="Switch prototype version · Unified = merged Consumption & Usage tab · Classic = previous layout · One Pager = all sections on one scrollable page">
+        <div className="segmented ver-switch" title="Switch prototype version · Unified = merged Consumption & Usage tab · Classic = previous layout · One Pager = all sections on one scrollable page · Unified 1/2 = Unified with the Monthly Consumption chart on Overview and a 12-month Non-Billable usage trend">
           <button className={version==="new"?"active":""} onClick={()=>switchVersion("new")}>Unified</button>
           <button className={version==="old"?"active":""} onClick={()=>switchVersion("old")}>Classic</button>
           <button className={version==="one"?"active":""} onClick={()=>switchVersion("one")}>One Pager</button>
+          <button className={version==="u1"?"active":""} onClick={()=>switchVersion("u1")}>Unified 1</button>
+          <button className={version==="u2"?"active":""} onClick={()=>switchVersion("u2")}>Unified 2</button>
         </div>
         <div className="search"><input placeholder="Search" /><span className="s-icon">{I.search}</span></div>
         <div className="shell-right">
@@ -1350,9 +1529,9 @@ function App() {
           </div>
 
           {isOne ? <OnePager /> : <React.Fragment>
-            {tab==="Overview" && <Overview showChart={version==="old"} />}
+            {tab==="Overview" && <Overview showChart={version==="old"||isU} showSummary={version==="old"} />}
             {tab==="Activation" && <Activation />}
-            {version==="new" && tab==="Consumption & Usage" && <ConsumptionUsage />}
+            {isUnifiedFamily && tab==="Consumption & Usage" && <ConsumptionUsage uMode={isU} u2={version==="u2"} />}
             {version==="old" && tab==="Consumption" && <ConsumptionTab />}
             {version==="old" && tab==="Usage" && <UsageTab />}
             {tab==="Balance Statements" && <BalanceStatements />}
