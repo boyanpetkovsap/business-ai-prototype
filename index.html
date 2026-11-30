@@ -693,10 +693,46 @@ function Overview({ showChart, showSummary }) {
       <div className="ov-grid">
         {/* left column */}
         <div className="ov-col">
+          {/* Card 1: Entitlement Overview — aggregate stats */}
           <div className="card chart-card">
             <div className="card-head">
+              <div><div className="ct">Entitlement Overview</div></div>
+              <div className="acts">
+                <button className="icon-btn">{I.overflow}</button>
+              </div>
+            </div>
+            <div className="num-header" style={{paddingTop:6}}>
+              <div style={{display:'flex', alignItems:'baseline', gap:6}}>
+                <span style={{display:'inline-flex', alignSelf:'center'}}>{I.arrowDownGreen}</span>
+                <span style={{fontFamily:'"72", sans-serif', fontSize:20, fontWeight:700, color:'var(--positive)'}}>5,350,970</span>
+                <span style={{fontFamily:'"72", sans-serif', fontSize:20, fontWeight:400, color:'var(--positive)'}}>of 6,349,970</span>
+              </div>
+            </div>
+            {/* Aggregate progress bar */}
+            <div style={{padding:'10px 20px 4px'}}>
+              <div style={{position:'relative', height:20, width:'100%'}}>
+                <div style={{position:'absolute', left:0, width:'100%', top:'50%', transform:'translateY(-50%)', height:6, borderRadius:4, background:'#e5f2ba'}} />
+                <div style={{position:'absolute', left:0, width:'84.3%', top:'50%', transform:'translateY(-50%)', height:10, borderRadius:8, background:'#30914c'}} />
+                <div style={{position:'absolute', left:'84.3%', top:'50%', transform:'translate(-50%,-50%)', width:10, height:10, borderRadius:'50%', background:'#30914c', border:'2px solid #fff', zIndex:4}} />
+              </div>
+            </div>
+            <div style={{padding:'0 20px 4px', display:'flex', flexDirection:'column', gap:4}}>
+              <div style={{fontFamily:'"72", sans-serif', fontSize:15, fontWeight:400, color:'var(--label)'}}>AI Units Used</div>
+              <div style={{marginTop:2}}><a style={{fontFamily:'"72", sans-serif', fontSize:16}}>999 000 AI Units Left</a></div>
+              <div style={{fontFamily:'"72", sans-serif', fontSize:15, color:'var(--text2)'}}>Current Phase</div>
+              <div style={{fontFamily:'"72", sans-serif', fontSize:14, color:'var(--label)'}}>Total AI Units are updated once a month.</div>
+            </div>
+            <div className="entit-foot">
+              <div><b>6,000</b><span className="lbl">Expiring this month</span></div>
+              <div><b>9,000</b><span className="lbl">Expiring next three months</span></div>
+            </div>
+          </div>
+
+          {/* Card 2: Contracts Overview — per-contract progress */}
+          <div className="card chart-card" style={{marginTop:16}}>
+            <div className="card-head">
               <div>
-                <div className="ct">Entitlement Overview</div>
+                <div className="ct">Contracts Overview</div>
                 <div className="cs">Data updated with monthly billing runs.<br/>Last Update: 3 June 2026</div>
               </div>
               <div className="acts">
@@ -708,22 +744,7 @@ function Overview({ showChart, showSummary }) {
                 <button className="icon-btn">{I.overflow}</button>
               </div>
             </div>
-            <div className="num-header" style={{paddingTop:6}}>
-              <div style={{display:'flex', alignItems:'baseline', gap:6}}>
-                <span style={{display:'inline-flex', alignSelf:'center'}}>{I.arrowDownGreen}</span>
-                <span style={{fontFamily:'"72", sans-serif', fontSize:20, fontWeight:700, color:'var(--positive)'}}>5,350,970</span>
-                <span style={{fontFamily:'"72", sans-serif', fontSize:20, fontWeight:400, color:'var(--positive)'}}>of 6,349,970</span>
-                <span style={{fontFamily:'"72", sans-serif', fontSize:15, fontWeight:400, color:'var(--label)'}}>AI Units Used</span>
-              </div>
-              <div style={{marginTop:6}}><a style={{fontFamily:'"72", sans-serif', fontSize:16}}>999 000 AI Units Left</a></div>
-              <div style={{fontFamily:'"72", sans-serif', fontSize:15, color:'var(--text2)', marginTop:4}}>Current Phase</div>
-              <div style={{fontFamily:'"72", sans-serif', fontSize:14, color:'var(--label)'}}>Total AI Units are updated once a month.</div>
-            </div>
             <div style={{padding:'6px 10px'}}>{entitView==="bars" ? <EntitlementChart /> : <EntitlementProgress />}</div>
-            <div className="entit-foot">
-              <div><b>6000</b><span className="lbl">Expiring this month</span></div>
-              <div><b>18000</b><span className="lbl">Expiring next three months</span></div>
-            </div>
           </div>
 
           {/* Quick Links */}
