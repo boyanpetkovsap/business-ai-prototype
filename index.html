@@ -244,7 +244,7 @@
   .card-head { display: flex; align-items: flex-start; padding: 16px 20px 10px; }
   .card-head .ct { font-weight: 700; color: var(--text); font-size: 15px; }
   .card-head .cs { color: var(--label); font-size: 13px; margin-top: 2px; }
-  .card-head .acts { margin-left: auto; display: flex; gap: 6px; color: var(--link); }
+  .card-head .acts { margin-left: auto; display: flex; gap: 6px; align-items: center; color: var(--link); }
   .num-header { padding: 0 20px 10px; }
   .num-big { font-size: 34px; font-weight: 400; color: var(--c-blue); letter-spacing: -0.5px; }
   .num-cap { font-size: 13px; font-weight: 700; color: var(--link); margin-left: 8px; }
@@ -506,6 +506,71 @@ function EntitlementChart() {
   );
 }
 
+// Version 2 of the Entitlement Overview chart: SAP Fiori horizontal progress indicators.
+// All rows share one proportional scale (maxU = 6M) so limit dots land at proportionally different positions.
+function EntitlementProgress() {
+  const GREEN = "#30914c", GREEN_BG = "#e5f2ba", RED = "#f53232", RED_BG = "#ffdbec";
+  const rows = [
+    { id:"740116977", consumed:"1,000,000", total:"1,000,000", overage:"500,000", consumedU:1000000, totalU:1000000, overageU:500000 },
+    { id:"740174122", consumed:"6,000,000", total:"6,000,000", overage:null,       consumedU:6000000, totalU:6000000, overageU:0 },
+    { id:"740407676", consumed:"1,000,000", total:"2,500,000", overage:null,       consumedU:1000000, totalU:2500000, overageU:0 },
+  ];
+  const maxU = Math.max(...rows.map(r => r.totalU)); // 6,000,000 — common scale for all rows
+  const [hover, setHover] = useState(null);
+  const Tip = ({text}) => (
+    <div style={{position:'absolute', bottom:'calc(100% + 8px)', left:'50%', transform:'translateX(-50%)',
+      background:'#1d2d3e', color:'#fff', fontSize:11, fontWeight:600, padding:'4px 8px', borderRadius:4,
+      whiteSpace:'nowrap', zIndex:10, pointerEvents:'none'}}>
+      {text}
+      <span style={{position:'absolute', top:'100%', left:'50%', transform:'translateX(-50%)', width:0, height:0,
+        borderLeft:'5px solid transparent', borderRight:'5px solid transparent', borderTop:'5px solid #1d2d3e'}}/>
+    </div>
+  );
+  return (
+    <div style={{display:'flex', flexDirection:'column', gap:16, padding:'12px 8px 8px'}}>
+      {rows.map((r,ri)=>{
+        const totalPct    = r.totalU    / maxU * 100;
+        const consumedPct = r.consumedU / maxU * 100;
+        const overagePct  = r.overageU  ? r.overageU / maxU * 100 : 0;
+        return (
+          <div key={r.id}>
+            <div style={{fontFamily:'"72", sans-serif', fontSize:13, color:'var(--text2)', fontWeight:600, marginBottom:7}}>Contract ID: {r.id}</div>
+            <div style={{position:'relative', height:20, width:'100%', overflow:'visible'}}>
+              {/* Green background track — spans 0 to totalPct */}
+              <div style={{position:'absolute', left:0, width:`${totalPct}%`, top:'50%', transform:'translateY(-50%)', height:6, borderRadius:4, background:GREEN_BG, pointerEvents:'none'}} />
+              {/* Green fill (consumed) — interactive wrapper for tooltip */}
+              <div style={{position:'absolute', left:0, width:`${consumedPct}%`, top:'50%', transform:'translateY(-50%)', height:16, cursor:'pointer', zIndex:2}}
+                onMouseEnter={()=>setHover({ri,seg:'green'})} onMouseLeave={()=>setHover(null)}>
+                <div style={{position:'relative', width:'100%', height:'100%', display:'flex', alignItems:'center'}}>
+                  <div style={{width:'100%', height:10, borderRadius:8, background:GREEN}} />
+                  {hover && hover.ri===ri && hover.seg==='green' && <Tip text={`${r.consumed} AI Units Consumed`} />}
+                </div>
+              </div>
+              {/* Red background track (overage) */}
+              {r.overage && <div style={{position:'absolute', left:`${totalPct}%`, width:`${overagePct}%`, top:'50%', transform:'translateY(-50%)', height:6, borderRadius:4, background:RED_BG, pointerEvents:'none'}} />}
+              {/* Red fill (overage) — interactive wrapper for tooltip */}
+              {r.overage && (
+                <div style={{position:'absolute', left:`${totalPct}%`, width:`${overagePct}%`, top:'50%', transform:'translateY(-50%)', height:16, cursor:'pointer', zIndex:2}}
+                  onMouseEnter={()=>setHover({ri,seg:'red'})} onMouseLeave={()=>setHover(null)}>
+                  <div style={{position:'relative', width:'100%', height:'100%', display:'flex', alignItems:'center'}}>
+                    <div style={{width:'100%', height:10, borderRadius:8, background:RED}} />
+                    {hover && hover.ri===ri && hover.seg==='red' && <Tip text={`${r.overage} AI Units Overage`} />}
+                  </div>
+                </div>
+              )}
+              {/* Limit dot: at totalPct (entitlement boundary), touching end of green bar */}
+              <div style={{position:'absolute', left:`${totalPct}%`, top:'50%', transform:'translate(-50%,-50%)', width:10, height:10, borderRadius:'50%', background:GREEN, border:'2px solid #fff', zIndex:4, cursor:'pointer'}}
+                onMouseEnter={()=>setHover({ri,seg:'total'})} onMouseLeave={()=>setHover(null)}>
+                {hover && hover.ri===ri && hover.seg==='total' && <Tip text={`${r.total} Total AI Units`} />}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 const PACKAGES = [
   { name: "Joule Premium for Finance Management", items: ["SAP Cloud Public Edition - Premium AI Packages"] },
   { name: "Joule Base for Finance Management", items: ["SAP Cloud Public Edition - Base AI Packages"] },
@@ -613,6 +678,7 @@ function MonthlyConsumptionCard({ withViewMore }) {
 
 function Overview({ showChart, showSummary }) {
   const [dialog, setDialog] = useState(false);
+  const [entitView, setEntitView] = useState("bars"); // "bars" = V1, "progress" = V2
   return (
     <div className="content">
       <div className="content-title">Business AI Overview</div>
@@ -634,6 +700,10 @@ function Overview({ showChart, showSummary }) {
                 <div className="cs">Data updated with monthly billing runs.<br/>Last Update: 3 June 2026</div>
               </div>
               <div className="acts">
+                <div className="segmented" style={{marginRight:2}}>
+                  <button className={entitView==="bars"?"active":""} onClick={()=>setEntitView("bars")} title="Version 1: bar chart">Bars</button>
+                  <button className={entitView==="progress"?"active":""} onClick={()=>setEntitView("progress")} title="Version 2: progress indicators">Progress</button>
+                </div>
                 <button className="icon-btn" title="Open details" onClick={()=>setDialog(true)}>{I.fullscreen}</button>
                 <button className="icon-btn">{I.overflow}</button>
               </div>
@@ -643,13 +713,13 @@ function Overview({ showChart, showSummary }) {
                 <span style={{display:'inline-flex', alignSelf:'center'}}>{I.arrowDownGreen}</span>
                 <span style={{fontFamily:'"72", sans-serif', fontSize:20, fontWeight:700, color:'var(--positive)'}}>5,350,970</span>
                 <span style={{fontFamily:'"72", sans-serif', fontSize:20, fontWeight:400, color:'var(--positive)'}}>of 6,349,970</span>
-                <span style={{fontFamily:'"72", sans-serif', fontSize:13, fontWeight:400, color:'var(--label)'}}>AI Units Used</span>
+                <span style={{fontFamily:'"72", sans-serif', fontSize:15, fontWeight:400, color:'var(--label)'}}>AI Units Used</span>
               </div>
-              <div style={{marginTop:6}}><a style={{fontFamily:'"72", sans-serif', fontSize:14}}>999 000 AI Units Left</a></div>
-              <div style={{fontFamily:'"72", sans-serif', fontSize:13, color:'var(--text2)', marginTop:4}}>Current Phase</div>
-              <div style={{fontFamily:'"72", sans-serif', fontSize:12, color:'var(--label)'}}>Total AI Units are updated once a month.</div>
+              <div style={{marginTop:6}}><a style={{fontFamily:'"72", sans-serif', fontSize:16}}>999 000 AI Units Left</a></div>
+              <div style={{fontFamily:'"72", sans-serif', fontSize:15, color:'var(--text2)', marginTop:4}}>Current Phase</div>
+              <div style={{fontFamily:'"72", sans-serif', fontSize:14, color:'var(--label)'}}>Total AI Units are updated once a month.</div>
             </div>
-            <div style={{padding:'6px 10px'}}><EntitlementChart /></div>
+            <div style={{padding:'6px 10px'}}>{entitView==="bars" ? <EntitlementChart /> : <EntitlementProgress />}</div>
             <div className="entit-foot">
               <div><b>6000</b><span className="lbl">Expiring this month</span></div>
               <div><b>18000</b><span className="lbl">Expiring next three months</span></div>
