@@ -1276,8 +1276,7 @@ function ConsumptionUsage({ uMode, u2 }) {
     <div className="content">
       <div className="content-title">Business AI Consumption &amp; Usage</div>
 
-      {/* Unified: Monthly Consumption chart here. Unified 1/2: chart moved to Overview. */}
-      {!uMode && <MonthlyConsumptionCard withViewMore={true} />}
+      {/* Monthly Consumption chart is on Overview for all Unified variants (new/u1/u2). */}
 
       {/* High-level summary consumption charts */}
       {uMode ? (
@@ -1599,7 +1598,7 @@ function App() {
           </div>
 
           {isOne ? <OnePager /> : <React.Fragment>
-            {tab==="Overview" && <Overview showChart={version==="old"||isU} showSummary={version==="old"} />}
+            {tab==="Overview" && <Overview showChart={version==="old"||isU||version==="new"} showSummary={version==="old"} />}
             {tab==="Activation" && <Activation />}
             {isUnifiedFamily && tab==="Consumption & Usage" && <ConsumptionUsage uMode={isU} u2={version==="u2"} />}
             {version==="old" && tab==="Consumption" && <ConsumptionTab />}
