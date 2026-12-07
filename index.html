@@ -564,7 +564,7 @@ function EntitlementProgress() {
                   {hover && hover.ri===ri && hover.seg==='total' && <Tip text={`${r.total} Total AI Units`} />}
                 </div>
                 {/* Percentage label — anchored to end of filled bar */}
-                <span style={{position:'absolute', left:`calc(${r.overageU > 0 ? totalPct + overagePct : consumedPct}% + 8px)`, top:'50%', transform:'translateY(-50%)', fontFamily:'"72", sans-serif', fontSize:13, fontWeight:700, color: r.overageU > 0 ? RED : GREEN, whiteSpace:'nowrap', pointerEvents:'none'}}>{Math.round((r.consumedU + r.overageU)/r.totalU*100)}%</span>
+                <span style={{position:'absolute', left:`calc(${r.overageU > 0 ? totalPct + overagePct : totalPct}% + 8px)`, top:'50%', transform:'translateY(-50%)', fontFamily:'"72", sans-serif', fontSize:13, fontWeight:700, color: r.overageU > 0 ? RED : GREEN, whiteSpace:'nowrap', pointerEvents:'none'}}>{Math.round((r.consumedU + r.overageU)/r.totalU*100)}%</span>
               </div>
           </div>
         );
@@ -740,7 +740,7 @@ function Overview({ showChart, showSummary }) {
                   {aggHover==='total' && <AggTip text="6,349,970 Total AI Units" />}
                 </div>
                 {/* Percentage label — anchored to end of filled bar */}
-                <span style={{position:'absolute', left:'calc(84.3% + 8px)', top:'50%', transform:'translateY(-50%)', fontFamily:'"72", sans-serif', fontSize:13, fontWeight:700, color:'var(--positive)', whiteSpace:'nowrap', pointerEvents:'none'}}>84.3%</span>
+                <span style={{position:'absolute', left:'calc(100% + 8px)', top:'50%', transform:'translateY(-50%)', fontFamily:'"72", sans-serif', fontSize:13, fontWeight:700, color:'var(--positive)', whiteSpace:'nowrap', pointerEvents:'none'}}>84.3%</span>
               </div>
             </div>
             <div style={{padding:'0 20px 4px', display:'flex', flexDirection:'column', gap:4}}>
