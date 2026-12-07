@@ -535,8 +535,7 @@ function EntitlementProgress() {
         return (
           <div key={r.id}>
             <div style={{fontFamily:'"72", sans-serif', fontSize:13, color:'var(--text2)', fontWeight:600, marginBottom:7}}>Contract ID: {r.id}</div>
-            <div style={{display:'flex', alignItems:'center', gap:4}}>
-              <div style={{position:'relative', height:20, flex:1, overflow:'visible'}}>
+            <div style={{position:'relative', height:20, width:'100%', overflow:'visible'}}>
                 {/* Green background track — spans 0 to totalPct */}
                 <div style={{position:'absolute', left:0, width:`${totalPct}%`, top:'50%', transform:'translateY(-50%)', height:6, borderRadius:4, background:GREEN_BG, pointerEvents:'none'}} />
                 {/* Green fill (consumed) — interactive wrapper for tooltip */}
@@ -564,9 +563,9 @@ function EntitlementProgress() {
                   onMouseEnter={()=>setHover({ri,seg:'total'})} onMouseLeave={()=>setHover(null)}>
                   {hover && hover.ri===ri && hover.seg==='total' && <Tip text={`${r.total} Total AI Units`} />}
                 </div>
+                {/* Percentage label — anchored to end of filled bar */}
+                <span style={{position:'absolute', left:`calc(${r.overageU > 0 ? totalPct + overagePct : consumedPct}% + 8px)`, top:'50%', transform:'translateY(-50%)', fontFamily:'"72", sans-serif', fontSize:13, fontWeight:700, color: r.overageU > 0 ? RED : GREEN, whiteSpace:'nowrap', pointerEvents:'none'}}>{Math.round((r.consumedU + r.overageU)/r.totalU*100)}%</span>
               </div>
-              <span style={{fontFamily:'"72", sans-serif', fontSize:13, fontWeight:700, color: r.overageU > 0 ? RED : GREEN, flexShrink:0}}>{Math.round((r.consumedU + r.overageU)/r.totalU*100)}%</span>
-            </div>
           </div>
         );
       })}
@@ -724,25 +723,24 @@ function Overview({ showChart, showSummary }) {
             </div>
             {/* Aggregate progress bar */}
             <div style={{padding:'4px 20px 4px'}}>
-              <div style={{display:'flex', alignItems:'center', gap:4}}>
-                <div style={{position:'relative', height:20, flex:1, overflow:'visible'}}>
-                  {/* Green background track */}
-                  <div style={{position:'absolute', left:0, width:'100%', top:'50%', transform:'translateY(-50%)', height:6, borderRadius:4, background:'#e5f2ba', pointerEvents:'none'}} />
-                  {/* Green fill — interactive */}
-                  <div style={{position:'absolute', left:0, width:'84.3%', top:'50%', transform:'translateY(-50%)', height:16, cursor:'pointer', zIndex:2}}
-                    onMouseEnter={()=>setAggHover('green')} onMouseLeave={()=>setAggHover(null)}>
-                    <div style={{position:'relative', width:'100%', height:'100%', display:'flex', alignItems:'center'}}>
-                      <div style={{width:'100%', height:10, borderRadius:8, background:'#30914c'}} />
-                      {aggHover==='green' && <AggTip text="5,350,970 AI Units Consumed" />}
-                    </div>
-                  </div>
-                  {/* Limit dot */}
-                  <div style={{position:'absolute', left:'84.3%', top:'50%', transform:'translate(-50%,-50%)', width:10, height:10, borderRadius:'50%', background:'#30914c', border:'2px solid #fff', zIndex:4, cursor:'pointer'}}
-                    onMouseEnter={()=>setAggHover('total')} onMouseLeave={()=>setAggHover(null)}>
-                    {aggHover==='total' && <AggTip text="6,349,970 Total AI Units" />}
+              <div style={{position:'relative', height:20, width:'100%', overflow:'visible'}}>
+                {/* Green background track */}
+                <div style={{position:'absolute', left:0, width:'100%', top:'50%', transform:'translateY(-50%)', height:6, borderRadius:4, background:'#e5f2ba', pointerEvents:'none'}} />
+                {/* Green fill — interactive */}
+                <div style={{position:'absolute', left:0, width:'84.3%', top:'50%', transform:'translateY(-50%)', height:16, cursor:'pointer', zIndex:2}}
+                  onMouseEnter={()=>setAggHover('green')} onMouseLeave={()=>setAggHover(null)}>
+                  <div style={{position:'relative', width:'100%', height:'100%', display:'flex', alignItems:'center'}}>
+                    <div style={{width:'100%', height:10, borderRadius:8, background:'#30914c'}} />
+                    {aggHover==='green' && <AggTip text="5,350,970 AI Units Consumed" />}
                   </div>
                 </div>
-                <span style={{fontFamily:'"72", sans-serif', fontSize:13, fontWeight:700, color:'var(--positive)', flexShrink:0}}>84.3%</span>
+                {/* Limit dot */}
+                <div style={{position:'absolute', left:'84.3%', top:'50%', transform:'translate(-50%,-50%)', width:10, height:10, borderRadius:'50%', background:'#30914c', border:'2px solid #fff', zIndex:4, cursor:'pointer'}}
+                  onMouseEnter={()=>setAggHover('total')} onMouseLeave={()=>setAggHover(null)}>
+                  {aggHover==='total' && <AggTip text="6,349,970 Total AI Units" />}
+                </div>
+                {/* Percentage label — anchored to end of filled bar */}
+                <span style={{position:'absolute', left:'calc(84.3% + 8px)', top:'50%', transform:'translateY(-50%)', fontFamily:'"72", sans-serif', fontSize:13, fontWeight:700, color:'var(--positive)', whiteSpace:'nowrap', pointerEvents:'none'}}>84.3%</span>
               </div>
             </div>
             <div style={{padding:'0 20px 4px', display:'flex', flexDirection:'column', gap:4}}>
