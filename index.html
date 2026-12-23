@@ -708,7 +708,11 @@ function Overview({ showChart, showSummary }) {
           {/* Card 1: Entitlement Overview — aggregate stats */}
           <div className="card chart-card">
             <div className="card-head">
-              <div><div className="ct">Entitlement Overview</div></div>
+              <div>
+                <div className="ct">Entitlement Overview</div>
+                <div style={{fontFamily:'"72", sans-serif', fontSize:15, color:'var(--text2)', marginTop:4}}>Current Phase</div>
+                <div style={{fontFamily:'"72", sans-serif', fontSize:14, color:'var(--label)'}}>The AI Units are updated daily.</div>
+              </div>
               <div className="acts">
                 <button className="icon-btn">{I.overflow}</button>
               </div>
@@ -745,8 +749,6 @@ function Overview({ showChart, showSummary }) {
             </div>
             <div style={{padding:'0 20px 4px', display:'flex', flexDirection:'column', gap:4}}>
               <div style={{marginTop:2}}><a style={{fontFamily:'"72", sans-serif', fontSize:16}}>999 000 AI Units Left</a></div>
-              <div style={{fontFamily:'"72", sans-serif', fontSize:15, color:'var(--text2)'}}>Current Phase</div>
-              <div style={{fontFamily:'"72", sans-serif', fontSize:14, color:'var(--label)'}}>The AI Units are updated daily.</div>
             </div>
             <div className="entit-foot">
               <div><b>6,000</b><span className="lbl">Expiring this month</span></div>
