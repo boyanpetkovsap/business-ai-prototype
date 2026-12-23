@@ -446,8 +446,12 @@ function LineChart() {
   );
 }
 
+function currentPhaseOf(id) {
+  return ENTIT_DETAIL.find(c => c.id === id).phases.find(p => p.when === "current");
+}
+
 function EntitlementChart() {
-  const W = 600, H = 300, baseY = 250;
+  const W = 600, H = 340, baseY = 250;
   const GREEN = "#256f3a", RED = "#aa0808", BLACK = "#1d2d3e";
   const gl = [{v:"0",y:250},{v:"1M",y:212},{v:"3M",y:150},{v:"7M",y:54}];
   // Vertical bullet chart: green = consumed (actual bar), red = overage band, black line = Total AI Units (target)
@@ -483,6 +487,9 @@ function EntitlementChart() {
             style={{cursor:'pointer'}} onMouseEnter={()=>setHover({bi,seg:"black"})} onMouseLeave={()=>setHover(null)} />
           <text x={b.x} y={baseY+16} textAnchor="middle" fontSize="11" fill="var(--label)">Contract ID:</text>
           <text x={b.x} y={baseY+29} textAnchor="middle" fontSize="11" fill="var(--text2)" fontWeight="600">{b.id}</text>
+          <text x={b.x} y={baseY+42} textAnchor="middle" fontSize="11" fill="var(--text2)">{currentPhaseOf(b.id).name}</text>
+          <text x={b.x} y={baseY+55} textAnchor="middle" fontSize="11" fill="var(--label)">Next expiring date:</text>
+          <text x={b.x} y={baseY+68} textAnchor="middle" fontSize="11" fill="var(--text2)">{currentPhaseOf(b.id).to}</text>
         </g>
       ))}
       {hover && (()=>{
@@ -534,7 +541,8 @@ function EntitlementProgress() {
         const overagePct  = r.overageU  ? r.overageU / maxU * 100 : 0;
         return (
           <div key={r.id}>
-            <div style={{fontFamily:'"72", sans-serif', fontSize:13, color:'var(--text2)', fontWeight:600, marginBottom:7}}>Contract ID: {r.id}</div>
+            <div style={{fontFamily:'"72", sans-serif', fontSize:13, color:'var(--text2)', fontWeight:600}}>Contract ID: {r.id}</div>
+            <div style={{fontFamily:'"72", sans-serif', fontSize:12, color:'var(--label)', marginBottom:7}}>{currentPhaseOf(r.id).name} · Next expiring date: {currentPhaseOf(r.id).to}</div>
             <div style={{position:'relative', height:20, width:'calc(100% - 50px)', overflow:'visible'}}>
                 {/* Green background track — spans 0 to totalPct */}
                 <div style={{position:'absolute', left:0, width:`${totalPct}%`, top:'50%', transform:'translateY(-50%)', height:6, borderRadius:4, background:GREEN_BG, pointerEvents:'none'}} />
